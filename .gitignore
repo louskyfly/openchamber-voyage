@@ -1,0 +1,4 @@
+snapshot.json
+prompts-voyage-*.json
+tools/sent/
+*.log

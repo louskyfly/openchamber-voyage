@@ -13,6 +13,7 @@
     promptsBtn: $('promptsBtn'),
     promptCount: $('promptCount'),
     importBtn: $('importBtn'),
+    topHelpBtn: $('topHelpBtn'),
     fileInput: $('fileInput'),
     sidebar: $('sidebar'),
     search: $('search'),
@@ -326,11 +327,13 @@
     }
 
     if (!hasSnapshot) {
-      els.mobileTitle.textContent = 'Discussions';
-      els.app.classList.remove('show-reader');
+      els.mobileTitle.textContent = 'Voyage';
+      els.app.classList.add('show-reader');
+      els.backBtn.hidden = true;
       return;
     }
 
+    els.backBtn.hidden = false;
     const session = selectedSession();
     if (session) {
       els.mobileTitle.textContent = session.title;
@@ -706,6 +709,7 @@
   });
 
   els.helpBtn.addEventListener('click', () => openSheet('Comment ça marche', HELP_HTML));
+  els.topHelpBtn.addEventListener('click', () => openSheet('Comment ça marche', HELP_HTML));
   els.sheetClose.addEventListener('click', closeSheet);
   els.sheet.addEventListener('click', (event) => {
     if (event.target === els.sheet) closeSheet();
