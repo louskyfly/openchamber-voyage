@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Voyage">
+  <meta name="description" content="Lis tes discussions OpenChamber hors-ligne et prépare tes prompts.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Voyage · OpenChamber</title>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.2-5 3.2 10 2.4-7 1.6 4H21"/></svg>
+        </div>
+        <div class="brandtext">
+          <strong>Voyage</strong>
+          <span id="syncLabel">aucun instantané</span>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="status" id="netStatus" data-tone="muted">hors-ligne prêt</span>
+        <button class="btn ghost" id="promptsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+          Mes prompts <span class="count" id="promptCount" hidden>0</span>
+        </button>
+        <button class="btn" id="importBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
+          Importer
+        </button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <div class="searchwrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="search" placeholder="Rechercher une discussion…" autocomplete="off">
+          </div>
+        </div>
+        <div class="session-list" id="sessionList" role="listbox" aria-label="Discussions"></div>
+        <div class="sidebar-foot">
+          <button class="linkbtn" id="helpBtn" type="button">Comment ça marche ?</button>
+        </div>
+      </aside>
+
+      <section class="reader" id="reader">
+        <div class="mobile-bar">
+          <button class="btn ghost icon" id="backBtn" type="button" aria-label="Retour aux discussions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <span id="mobileTitle">Discussions</span>
+        </div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="18" y="26" width="64" height="44" rx="8"/>
+              <path d="M38 70v10l12-10"/>
+              <rect x="56" y="50" width="46" height="40" rx="8"/>
+              <path d="M72 90v8l10-8"/>
+              <path d="M30 40h28M30 50h18M70 64h18M70 74h12"/>
+            </svg>
+          </div>
+          <h1>Emporte tes discussions</h1>
+          <p>Sur le PC, lance <strong>Partir</strong> : l'historique récent est déposé dans OneDrive. Ici, importe <code>snapshot.json</code>, lis tranquillement, et écris tes prompts. Tout reste sur l'iPad, même PC éteint.</p>
+          <button class="btn big" id="emptyImport" type="button">Importer un instantané</button>
+          <p class="fine">Le fichier se trouve dans <code>OneDrive/Voyage/snapshot.json</code>.</p>
+        </div>
+
+        <div class="chat" id="chatView" hidden>
+          <div class="chat-head">
+            <div>
+              <h2 id="chatTitle">Discussion</h2>
+              <p id="chatMeta" class="meta"></p>
+            </div>
+            <button class="btn ghost icon" id="jumpBottom" type="button" aria-label="Aller aux messages">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14m0 0 5-5m-5 5-5-5"/></svg>
+            </button>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="composer">
+            <label for="draft" class="composer-label">Ton prompt pour cette discussion</label>
+            <textarea id="draft" rows="3" placeholder="Écris ici ce que tu veux envoyer en rentrant…"></textarea>
+            <div class="composer-foot">
+              <span id="draftState" class="saved">—</span>
+              <button class="btn ghost small" id="copyDraft" type="button">Copier</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prompts" id="promptsView" hidden>
+          <div class="prompts-head">
+            <div>
+              <h1>Mes prompts</h1>
+              <p class="meta" id="promptsMeta">Tout ce que tu as préparé pendant le voyage.</p>
+            </div>
+            <div class="prompts-actions">
+              <button class="btn ghost" id="copyAllBtn" type="button">Tout copier</button>
+              <button class="btn" id="exportBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 0 4 4m-4-4-4 4"/><path d="M4 7V4h16v3"/></svg>
+                Exporter
+              </button>
+            </div>
+          </div>
+          <div class="prompt-list" id="promptList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Comment ça marche</h2>
+        <button class="btn ghost icon" id="sheetClose" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <template id="sessionRowTpl">
+    <button class="session-row" type="button" role="option">
+      <div class="session-row-top">
+        <span class="session-title"></span>
+        <span class="session-date"></span>
+      </div>
+      <div class="session-row-bottom">
+        <span class="session-preview"></span>
+        <span class="draft-dot" hidden title="Un prompt est en attente"></span>
+      </div>
+    </button>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
